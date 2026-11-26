@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puebla La Capital Imparable - Sistema Integral de Gestión</title>
+
+    <!-- Tailwind CSS -->
+    <script src="assets/vendor/tailwind.js" onerror="document.write('<script src=&quot;https://cdn.tailwindcss.com&quot;><\/script>')"></script>
+    <script>
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        guinda: {
+                            50: '#FAF0F2',
+                            100: '#F4E1E5',
+                            200: '#E8C3CB',
+                            300: '#D59AA7',
+                            400: '#B8586E',
+                            500: '#832239',
+                            600: '#6B1D2F', /* Guinda Institucional Principal */
+                            700: '#521624', /* Guinda Profundo Hover */
+                            800: '#3D101B',
+                            900: '#280A12'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'Segoe UI', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'">
+    <!-- Chart.js -->
+    <script src="assets/vendor/chart.umd.min.js" onerror="document.write('<script src=&quot;https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js&quot;><\/script>')"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/estilos.css?v=3">
+</head>
+<body class="h-full text-slate-800 bg-slate-50 flex flex-col antialiased selection:bg-guinda-600 selection:text-white">
+
+    <!-- ========================================== -->
+    <!-- PANTALLA DE INICIO DE SESIÓN (LOGIN VIEW) -->
+    <!-- ========================================== -->
+    <div id="login-view" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-70 backdrop-blur-md transition-all duration-300">
+        <div class="w-full max-w-md p-8 bg-white rounded-2xl shadow-2xl border border-guinda-100 relative overflow-hidden animate-fade-in">
+            <!-- Decorative Header Bar -->
+            <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-guinda-800 via-guinda-600 to-guinda-500"></div>
+
+            <div class="text-center mt-2 mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 bg-guinda-50 rounded-full flex items-center justify-center border-2 border-guinda-200 shadow-inner">
+                    <i class="fa-solid font-bold fa-landmark text-3xl text-guinda-600"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-guinda-900 tracking-tight">Puebla La Capital Imparable</h1>
+                <p class="text-sm font-medium text-slate-500 mt-1">Sistema Integral de Gestión de Clientes y Pagos</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold tracking-wider text-guinda-900 uppercase mb-2">Usuario / Correo Institucional</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-envelope text-sm"></i>
+                        </span>
+                        <input type="text" id="login-email" required autocomplete="username"
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-guinda-600 focus:border-transparent transition-all"
+                            placeholder="usuario o correo">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold tracking-wider text-guinda-900 uppercase mb-2">Contraseña</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="login-password" required autocomplete="current-password"
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-guinda-600 focus:border-transparent transition-all"
+                            placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-600 font-medium pt-1">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="rounded border-slate-300 text-guinda-600 focus:ring-guinda-600 h-4 w-4">
+                        <span class="ml-2">Recordar sesión</span>
+                    </label>
+                    <a href="#" onclick="olvido(); return false;" class="text-guinda-600 hover:text-guinda-800 transition-colors">¿Olvidó su contraseña?</a>
+                </div>
+
+                <div class="space-y-3 pt-3">
+                    <button type="submit" 
+                        class="w-full py-3.5 px-4 bg-guinda-600 hover:bg-guinda-700 text-white font-bold rounded-xl shadow-lg shadow-guinda-600/30 transition-all flex items-center justify-center gap-2">
+                        <span>Iniciar Sesión</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Recuperación de contraseña: paso 1, pedir el enlace -->
+            <form id="forgot-form" onsubmit="enviarRecuperacion(event)" class="space-y-5 hidden">
+                <h2 class="text-lg font-bold text-guinda-900">Recuperar contraseña</h2>
+                <p class="text-sm text-slate-600">Escriba su usuario o correo institucional. Si la cuenta existe y tiene un correo registrado, recibirá un enlace para crear una nueva contraseña (vigencia limitada, un solo uso).</p>
+                <input type="text" id="forgot-id" required autocomplete="username" maxlength="120" placeholder="usuario o correo"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-guinda-600 focus:border-transparent transition-all">
+                <button type="submit" class="w-full py-3.5 px-4 bg-guinda-600 hover:bg-guinda-700 text-white font-bold rounded-xl shadow-lg shadow-guinda-600/30 transition-all">Enviar enlace</button>
+                <p class="text-center"><a href="#" onclick="volverLogin(); return false;" class="text-xs text-guinda-600 hover:text-guinda-800">Volver a iniciar sesión</a></p>
+            </form>
+
+            <!-- Recuperación de contraseña: paso 2, el enlace del correo abre este formulario -->
+            <form id="reset-form" onsubmit="restablecerPassword(event)" class="space-y-5 hidden">
+                <h2 class="text-lg font-bold text-guinda-900">Crear nueva contraseña</h2>
+                <p class="text-xs text-slate-500">Mínimo 10 caracteres, con mayúsculas, minúsculas y números. No debe contener su nombre de usuario.</p>
+                <input type="password" id="reset-pass" required minlength="10" maxlength="100" autocomplete="new-password" placeholder="Nueva contraseña"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-guinda-600 focus:border-transparent transition-all">
+                <input type="password" id="reset-pass2" required minlength="10" maxlength="100" autocomplete="new-password" placeholder="Repita la nueva contraseña"
+                    class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-guinda-600 focus:border-transparent transition-all">
+                <button type="submit" class="w-full py-3.5 px-4 bg-guinda-600 hover:bg-guinda-700 text-white font-bold rounded-xl shadow-lg shadow-guinda-600/30 transition-all">Guardar contraseña</button>
+                <p class="text-center"><a href="#" onclick="volverLogin(); return false;" class="text-xs text-guinda-600 hover:text-guinda-800">Cancelar</a></p>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                <p class="text-xs text-slate-400">
+                    <i class="fa-solid fa-shield-halved text-guinda-600 mr-1"></i>
+                    Gobierno Municipal de Puebla • Seguridad SSL 256-Bit
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- INTERFAZ PRINCIPAL DEL SISTEMA (APP VIEW) -->
+    <!-- ========================================== -->
+    <div id="app-view" class="h-full flex flex-col hidden">
+        
+        <!-- ENCABEZADO OFICIAL Y TOPBAR -->
+        <header class="bg-guinda-600 text-white shadow-md z-30 flex-shrink-0">
+            <div class="flex items-center justify-between px-4 py-2.5">
+                
+                <!-- Izquierda: Toggle Sidebar + Branding Oficial -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" 
+                        class="p-2 text-white/80 hover:text-white hover:bg-guinda-700 rounded-lg transition-colors focus:outline-none"
+                        title="Expandir/Colapsar Menú">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 border-l border-guinda-500/50 pl-3">
+                        <div class="w-9 h-9 bg-white text-guinda-600 rounded-lg flex items-center justify-center font-black text-lg shadow-inner">
+                            P
+                        </div>
+                        <div>
+                            <h1 class="text-base font-extrabold tracking-tight leading-none text-white">
+                                Puebla <span class="font-normal opacity-90 text-xs sm:text-sm">La Capital Imparable</span>
+                            </h1>
+                            <p class="text-[10px] text-guinda-100 uppercase tracking-widest font-semibold mt-0.5">Sistema Integral de Gestión de Clientes y Pagos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Centro: Buscador Rápido Topbar -->
+                <div class="hidden md:flex items-center max-w-xs w-full">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-guinda-200">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" onkeyup="quickSearch(this.value)"
+                            placeholder="Buscar por Contribuyente, RFC o ID..." 
+                            class="w-full pl-9 pr-3 py-1.5 bg-guinda-700/60 text-white placeholder-guinda-200/70 border border-guinda-500/40 rounded-lg text-xs focus:outline-none focus:bg-guinda-700 focus:border-white transition-all">
+                    </div>
+                </div>
+
+                <!-- Derecha: Notificaciones & Perfil de Usuario con Dropdown Cerrar Sesión -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <!-- Botón Notificaciones (alertas reales) -->
+                    <div class="relative">
+                        <button onclick="toggleAlertas()" title="Notificaciones" class="relative p-2 text-guinda-100 hover:text-white hover:bg-guinda-700 rounded-lg transition-colors">
+                            <i class="fa-solid fa-bell text-base"></i>
+                            <span id="alert-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-white rounded-full ring-2 ring-guinda-600"></span>
+                        </button>
+                        <div id="alert-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs animate-fade-in">
+                            <p class="px-3 py-2 font-bold text-slate-800 border-b border-slate-100">Notificaciones</p>
+                            <div id="alert-lista" class="max-h-80 overflow-y-auto divide-y divide-slate-50"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Usuario -->
+                    <div class="relative">
+                        <button onclick="toggleUserDropdown()" class="flex items-center gap-2 p-1.5 hover:bg-guinda-700 rounded-xl transition-colors focus:outline-none">
+                            <div class="w-8 h-8 rounded-full bg-white text-guinda-600 font-bold flex items-center justify-center text-xs border border-guinda-200 shadow-sm"><span id="u-ini">AD</span></div>
+                            <div class="hidden sm:block text-left">
+                                <p class="text-xs font-bold leading-tight text-white" id="u-nombre">Usuario</p>
+                                <p class="text-[10px] text-guinda-200" id="u-rol">Tesorería Municipal</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-guinda-200 ml-1"></i>
+                        </button>
+
+                        <!-- Menu Desplegable -->
+                        <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 text-xs animate-fade-in">
+                            <div class="px-3 py-2 border-b border-slate-100">
+                                <p class="font-bold text-slate-800" id="u-nombre2">Usuario</p>
+                                <p class="text-slate-400 text-[10px]" id="u-correo"></p>
+                            </div>
+                            <a href="#"  onclick="abrirPerfil(); return false;" class="flex items-center gap-2 px-3 py-2 text-slate-600 hover:bg-slate-50 transition-colors">
+                                <i class="fa-solid fa-user-gear text-slate-400 w-4"></i> Mi perfil y contraseña
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <!-- BOTÓN CERRAR SESIÓN DESDE ENCABEZADO -->
+                            <button onclick="logout()" class="w-full text-left flex items-center gap-2 px-3 py-2 text-guinda-600 hover:bg-guinda-50 font-semibold transition-colors">
+                                <i class="fa-solid fa-right-from-bracket w-4"></i> Cerrar Sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- CUERPO PRINCIPAL CON BARRA LATERAL Y NAVEGACIÓN DE VISTAS -->
+        <div class="flex flex-1 overflow-hidden">
+            
+            <!-- BARRA LATERAL (SIDEBAR COLAPSABLE) -->
+            <aside id="sidebar" class="sidebar-expanded bg-white border-r border-slate-200 flex flex-col justify-between transition-all duration-300 z-20 flex-shrink-0 shadow-sm">
+                
+                <!-- Links Navegación Superior -->
+                <div class="py-4 space-y-1 px-3">
+                    <div class="px-3 pb-2 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider sidebar-header-title">
+                        Módulos Principales
+                    </div>
+
+                    <!-- Item Dashboard -->
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard"
+                        class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-600 hover:bg-guinda-50 hover:text-guinda-600 transition-all">
+                        <i class="fa-solid fa-chart-pie text-base w-5 text-center"></i>
+                        <span class="sidebar-text">Panel General</span>
+                    </button>
+
+                    <!-- Item Contribuyentes -->
+                    <button onclick="switchTab('clientes')" id="nav-clientes"
+                        class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-600 hover:bg-guinda-50 hover:text-guinda-600 transition-all">
+                        <i class="fa-solid fa-users text-base w-5 text-center"></i>
+                        <span class="sidebar-text">Gestión Clientes</span>
+                        <span class="sidebar-badge ml-auto bg-guinda-100 text-guinda-700 text-[10px] font-bold px-2 py-0.5 rounded-full" id="badge-total">0</span>
+                    </button>
+
+                    <!-- Item Envío Masivo -->
+                    <button onclick="switchTab('envio')" id="nav-envio"
+                        class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-600 hover:bg-guinda-50 hover:text-guinda-600 transition-all">
+                        <i class="fa-solid fa-paper-plane text-base w-5 text-center"></i>
+                        <span class="sidebar-text">Envío Masivo Correos</span>
+                        <span class="sidebar-badge ml-auto bg-guinda-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Pro</span>
+                    </button>
+
+                    <!-- Item Pagos y Recibos -->
+                    <button onclick="switchTab('pagos')" id="nav-pagos"
+                        class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs text-slate-600 hover:bg-guinda-50 hover:text-guinda-600 transition-all">
+                        <i class="fa-solid fa-receipt text-base w-5 text-center"></i>
+                        <span class="sidebar-text">Pagos y Recibos</span>
+                    </button>
+                </div>
+
+                <!-- Pie de Sidebar: Opción Visible de CERRAR SESIÓN -->
+                <div class="p-3 border-t border-slate-100 bg-slate-50/50">
+                    <button onclick="logout()" 
+                        class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs text-guinda-600 bg-guinda-50 hover:bg-guinda-600 hover:text-white transition-all border border-guinda-100">
+                        <i class="fa-solid fa-right-from-bracket text-base w-5 text-center"></i>
+                        <span class="sidebar-text">Cerrar Sesión</span>
+                    </button>
+                </div>
+
+            </aside>
+
+            <!-- CONTENIDO PRINCIPAL DINÁMICO -->
+            <main class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
+                
+                <!-- ========================================== -->
+                <!-- TAB 1: PANEL GENERAL (DASHBOARD)          -->
+                <!-- ========================================== -->
+                <div id="tab-dashboard" class="space-y-6 animate-fade-in">
+                    
+                    <!-- Encabezado de Sección -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-800 tracking-tight">Panel General de Contribuyentes</h2>
+                            <p class="text-xs text-slate-500">Métricas en tiempo real sobre padrón, recaudación e impagados municipal.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="refreshData()" class="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-arrows-rotate text-guinda-600"></i>
+                                <span>Actualizar Datos</span>
+                            </button>
+                            <button onclick="switchTab('envio')" class="px-3.5 py-2 bg-guinda-600 hover:bg-guinda-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-guinda-600/20 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>Crear Campaña</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TARJETAS METRICAS EXACTAS (KPIS) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        
+                        <!-- KPI 1: Total Clientes -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-guinda-600"></div>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Clientes</p>
+                                <div class="w-10 h-10 rounded-xl bg-guinda-50 text-guinda-600 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-users text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-black text-slate-900 mt-2" id="kpi-total">0</h3>
+                            <div class="flex items-center gap-1.5 mt-2 text-xs font-medium text-emerald-600">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span id="kpi-total-sub">Padrón registrado</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 2: Pagos Corrientes -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-guinda-500"></div>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Pagos Corrientes</p>
+                                <div class="w-10 h-10 rounded-xl bg-guinda-50 text-guinda-600 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-circle-check text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-black text-slate-900 mt-2" id="kpi-aldia">0</h3>
+                            <div class="flex items-center gap-1.5 mt-2 text-xs font-medium text-guinda-600">
+                                <i class="fa-solid fa-shield-check"></i>
+                                <span id="kpi-aldia-sub"></span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 3: Pagos Vencidos -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-guinda-300"></div>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Pagos Vencidos</p>
+                                <div class="w-10 h-10 rounded-xl bg-guinda-50 text-guinda-600 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-black text-slate-900 mt-2" id="kpi-vencidos">0</h3>
+                            <div class="flex items-center gap-1.5 mt-2 text-xs font-medium text-slate-500">
+                                <i class="fa-solid fa-triangle-exclamation text-guinda-600"></i>
+                                <span id="kpi-venc-sub"></span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: Alertas Impago Urgentes -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-2 h-full bg-guinda-800"></div>
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Alertas Impago</p>
+                                <div class="w-10 h-10 rounded-xl bg-guinda-100 text-guinda-800 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-bell text-lg"></i>
+                                </div>
+                            </div>
+                            <h3 class="text-3xl font-black text-guinda-700 mt-2" id="kpi-alertas">0</h3>
+                            <div class="flex items-center gap-1.5 mt-2 text-xs font-bold text-guinda-600">
+                                <i class="fa-solid fa-fire"></i>
+                                <span>Requerimientos Urgentes</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- GRÁFICOS CHART.JS ESTILIZADOS EN GUINDA Y BLANCO -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Gráfico 1: Tendencia Mensual (2 Columnas) -->
+                        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-slate-800">Tendencia de Recaudación Mensual</h3>
+                                    <p class="text-xs text-slate-400">Comportamiento de ingresos 2026 (Pesos MXN, recibos vigentes)</p>
+                                </div>
+                                <span class="bg-guinda-50 text-guinda-700 text-xs font-bold px-2.5 py-1 rounded-lg border border-guinda-100">Año En Curso</span>
+                            </div>
+                            <div class="h-64 relative">
+                                <canvas id="chartRecaudacion"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Gráfico 2: Distribución de Estado de Pago (1 Columna) -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800 mb-1">Distribución del Padrón</h3>
+                                <p class="text-xs text-slate-400 mb-4">Estado actual de cobranza</p>
+                                <div class="h-48 relative flex items-center justify-center">
+                                    <canvas id="chartEstatus"></canvas>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2 text-center text-xs">
+                                <div class="p-2 bg-slate-50 rounded-xl">
+                                    <p class="text-slate-400 text-[10px]">Al Día</p>
+                                    <p class="font-bold text-slate-800 text-sm" id="t-aldia">0</p>
+                                </div>
+                                <div class="p-2 bg-guinda-50 rounded-xl">
+                                    <p class="text-guinda-600 text-[10px]">Morosos</p>
+                                    <p class="font-bold text-guinda-800 text-sm" id="t-mor">0</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: GESTIÓN DE CLIENTES / CONTRIBUYENTES-->
+                <!-- ========================================== -->
+                <div id="tab-clientes" class="hidden space-y-6 animate-fade-in">
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-800 tracking-tight">Gestión de Contribuyentes</h2>
+                            <p class="text-xs text-slate-500">Padrón activo, filtros de cobro y expedientes digitales.</p>
+                        </div>
+                        <button onclick="openModal('modal-cliente')" class="px-4 py-2.5 bg-guinda-600 hover:bg-guinda-700 text-white font-bold text-xs rounded-xl shadow-md shadow-guinda-600/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Nuevo Contribuyente</span>
+                        </button>
+                    </div>
+
+                    <!-- GRID CON FILTROS LATERALES Y TABLA DE CLIENTES -->
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        
+                        <!-- COLUMNA IZQUIERDA: FILTROS AVANZADOS -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                                    <i class="fa-solid fa-filter text-guinda-600"></i> Filtros Avanzados
+                                </h3>
+                                <button onclick="resetFilters()" class="text-[11px] font-semibold text-guinda-600 hover:underline">Limpiar</button>
+                            </div>
+
+                            <!-- Filtro Búsqueda -->
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre / RFC / ID</label>
+                                <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Buscar cliente..." 
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                            </div>
+
+                            <!-- Filtro Estatus de Cuenta -->
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Estatus del Registro</label>
+                                <select id="filter-estatus" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                                    <option value="todos">Todos los Estatus</option>
+                                    <option value="activo">Activo</option>
+                                    <option value="suspendida">Con licencia suspendida</option>
+                                    <option value="clausurada">Con licencia clausurada</option>
+                                </select>
+                            </div>
+
+                            <!-- Filtro Estado de Pago -->
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Estado de Pago</label>
+                                <select id="filter-pago" onchange="applyFilters()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                                    <option value="todos">Todos los Pagos</option>
+                                    <option value="1">Al Día</option>
+                                    <option value="2,3">Todos los morosos</option>
+                                    <option value="2">Pago vencido</option>
+                                    <option value="3">En alerta de requerimiento</option>
+                                </select>
+                            </div>
+
+                            <!-- Filtro Monto Máximo -->
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Adeudo Máximo</label>
+                                <input type="range" id="filter-monto" min="0" max="100000" step="1000" value="100000" oninput="updateMontoLabel(this.value); applyFilters();" class="w-full accent-guinda-600">
+                                <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                                    <span>$0</span>
+                                    <span id="monto-val-label" class="text-guinda-600 font-bold">Sin límite</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMNA DERECHA: TABLA DINÁMICA DE CLIENTES -->
+                        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col justify-between">
+                            
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-500">
+                                            <th class="py-3 px-4">Contribuyente</th>
+                                            <th class="py-3 px-4">RFC / ID</th>
+                                            <th class="py-3 px-4">Estatus</th>
+                                            <th class="py-3 px-4">Estado Pago</th>
+                                            <th class="py-3 px-4 text-right">Adeudo / Monto</th>
+                                            <th class="py-3 px-4 text-center">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabla-clientes-body" class="divide-y divide-slate-100 text-xs font-medium">
+                                        <!-- Filas inyectadas dinámicamente con JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                                <span>Mostrando <b id="showing-count" class="text-slate-800">0</b> de <b id="total-count">0</b> contribuyentes</span>
+                                <div class="flex gap-1 items-center" id="pager"></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: ENVÍO MASIVO POR CORREO ELECTRÓNICO-->
+                <!-- ========================================== -->
+                <div id="tab-envio" class="hidden space-y-6 animate-fade-in">
+                    
+                    <div>
+                        <h2 class="text-xl font-black text-slate-800 tracking-tight">Módulo de Envío Masivo e Impagados</h2>
+                        <p class="text-xs text-slate-500">Envío programado de alertas, avisos de requerimiento y líneas de captura institucionales.</p>
+                    </div>
+
+                    <div id="envio-modo" class="text-xs rounded-xl p-3 border bg-slate-50 border-slate-200"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        
+                        <!-- FORMULARIO DE CAMPAÑA -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+                            <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-guinda-600"></i> Parámetros del Envío
+                            </h3>
+
+                            <!-- Selección de Grupo Objetivo -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">1. Grupo Objetivo de Destinatarios</label>
+                                <select id="envio-grupo" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                                    <option value="1008">Todos los Morosos (1,008 Contribuyentes)</option>
+                                    <option value="342">Morosidad Crítica > 60 Días (342 Contribuyentes)</option>
+                                    <option value="18">Alertas Prioritarias Requeridas (18 Contribuyentes)</option>
+                                    <option value="4592">Aviso Preventivo / Próximos Vencimientos (4,592 Contribuyentes)</option>
+                                </select>
+                            </div>
+
+                            <!-- Plantilla de Correo -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">2. Plantilla Institucional</label>
+                                <select id="envio-plantilla" onchange="loadEmailTemplate(this.value)" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                                    <option value="requerimiento">Aviso Oficial de Requerimiento de Pago</option>
+                                    <option value="recordatorio">Recordatorio Amigable de Vencimiento Próximo</option>
+                                    <option value="descuento">Invitación a Programa de Regularización y Descuentos</option>
+                                </select>
+                            </div>
+
+                            <!-- Inserción de Variables Dinámicas -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Insertar Variable Dinámica</label>
+                                <div class="flex flex-wrap gap-1.5 mb-2">
+                                    <button onclick="insertTag('{nombre}')" class="px-2.5 py-1 bg-slate-100 hover:bg-guinda-50 text-slate-700 hover:text-guinda-700 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors">{nombre}</button>
+                                    <button onclick="insertTag('{monto}')" class="px-2.5 py-1 bg-slate-100 hover:bg-guinda-50 text-slate-700 hover:text-guinda-700 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors">{monto}</button>
+                                    <button onclick="insertTag('{dias_vencido}')" class="px-2.5 py-1 bg-slate-100 hover:bg-guinda-50 text-slate-700 hover:text-guinda-700 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors">{dias_vencido}</button>
+                                    <button onclick="insertTag('{linea_captura}')" class="px-2.5 py-1 bg-slate-100 hover:bg-guinda-50 text-slate-700 hover:text-guinda-700 text-[11px] font-bold rounded-lg border border-slate-200 transition-colors">{linea_captura}</button>
+                                </div>
+                            </div>
+
+                            <!-- Asunto del Correo -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Asunto del Mensaje</label>
+                                <input type="text" id="envio-asunto" oninput="updateEmailPreview()" value="URGENTE: Requerimiento Oficial de Pago de Contribución Municipal - Puebla"
+                                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                            </div>
+
+                            <!-- Cuerpo del Mensaje -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Cuerpo del Mensaje (HTML / Texto)</label>
+                                <textarea id="envio-cuerpo" rows="6" oninput="updateEmailPreview()"
+                                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-guinda-600 focus:outline-none font-mono"></textarea>
+                            </div>
+
+                            <!-- Botón Ejecutar Envío -->
+                            <button onclick="iniciarEnvioMasivo()" 
+                                class="w-full py-3.5 bg-guinda-600 hover:bg-guinda-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-guinda-600/30 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Iniciar Envío Masivo de Correos</span>
+                            </button>
+
+                        </div>
+
+                        <!-- VISTA PREVIA EN TIEMPO REAL DEL CORREO INSTITUCIONAL -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                        <i class="fa-solid fa-eye text-guinda-600"></i> Vista Previa en Tiempo Real
+                                    </h3>
+                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md">Formato Oficial</span>
+                                </div>
+
+                                <!-- Tarjeta Simulación Correo -->
+                                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-inner bg-slate-50">
+                                    <!-- Header Correo -->
+                                    <div class="bg-guinda-600 text-white p-4 text-center">
+                                        <h4 class="font-black text-lg tracking-wide">Puebla La Capital Imparable</h4>
+                                        <p class="text-[10px] uppercase text-guinda-100 font-semibold">Gobierno Municipal • Tesorería y Cobranza</p>
+                                    </div>
+                                    <!-- Body Correo -->
+                                    <div class="p-5 space-y-4 text-slate-700 text-xs leading-relaxed bg-white">
+                                        <p class="font-bold text-slate-900" id="preview-asunto-title">Asunto: URGENTE: Requerimiento Oficial</p>
+                                        <div class="border-t border-slate-100 pt-3" id="preview-body-content">
+                                            <!-- Inyectado por JS -->
+                                        </div>
+                                        <div class="bg-guinda-50 p-3 rounded-xl border border-guinda-100 text-center space-y-1">
+                                            <p class="text-[10px] font-bold text-guinda-800 uppercase">Línea de Captura para Pago Electrónico:</p>
+                                            <p class="font-mono text-sm font-black text-guinda-700" id="preview-lc">LC-2026-983104928</p>
+                                        </div>
+                                    </div>
+                                    <!-- Footer Correo -->
+                                    <div class="bg-slate-100 p-3 text-center text-[10px] text-slate-400">
+                                        Este es un aviso automático generado por el Ayuntamiento de Puebla. No responda a este correo.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] text-slate-400 mt-4 text-center">
+                                <i class="fa-solid fa-circle-info mr-1 text-guinda-600"></i> Las variables dinámicas serán reemplazadas automáticamente con la información individual de cada contribuyente.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-x-auto">
+                        <div class="p-4 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-700">Historial de campañas</div>
+                        <table class="w-full text-left text-xs"><thead><tr class="bg-slate-50 uppercase text-[10px] text-slate-500"><th class="p-2">#</th><th class="p-2">Fecha</th><th class="p-2">Grupo</th><th class="p-2">Modo</th><th class="p-2 text-right">Dest.</th><th class="p-2 text-right">Enviados</th><th class="p-2 text-right">Fallidos</th><th class="p-2 text-right">Omitidos</th><th class="p-2">Estado</th></tr></thead>
+                        <tbody id="envio-hist" class="divide-y divide-slate-100"></tbody></table>
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAB 4: PAGOS Y RECAUDACIÓN (RECIBOS)      -->
+                <!-- ========================================== -->
+                <div id="tab-pagos" class="hidden space-y-6 animate-fade-in">
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-xl font-black text-slate-800 tracking-tight">Pagos y Recaudación Digital</h2>
+                            <p class="text-xs text-slate-500">Registro de cobros directos y emisión de recibos oficiales.</p>
+                        </div>
+                        <button onclick="openModal('modal-pago')" class="px-4 py-2.5 bg-guinda-600 hover:bg-guinda-700 text-white font-bold text-xs rounded-xl shadow-md shadow-guinda-600/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-cash-register"></i>
+                            <span>Registrar Nuevo Pago</span>
+                        </button>
+                    </div>
+
+                    <!-- Tabla Historial Transacciones -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Historial Reciente de Pagos Registrados</h3>
+                            <span class="text-xs text-slate-400 font-medium">Hoy: <b class="text-slate-800" id="pagos-hoy">$0.00 MXN</b></span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 uppercase text-[10px] font-bold text-slate-500">
+                                        <th class="p-3">Folio Recibo</th>
+                                        <th class="p-3">Contribuyente</th>
+                                        <th class="p-3">Concepto</th>
+                                        <th class="p-3">Fecha / Hora</th>
+                                        <th class="p-3">Método</th>
+                                        <th class="p-3 text-right">Monto Pagado</th>
+                                        <th class="p-3 text-center">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 font-medium" id="tbody-pagos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALES DE DIÁLOGO E INTERACCIÓN           -->
+    <!-- ========================================== -->
+
+    <!-- MODAL 1: REGISTRAR NUEVO CLIENTE -->
+    <div id="modal-cliente" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-60 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden m-4">
+            <div class="bg-guinda-600 p-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> Registrar Nuevo Contribuyente</h3>
+                <button onclick="closeModal('modal-cliente')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="guardarCliente(event)" class="p-6 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="col-span-2"><label class="block font-bold text-slate-700 mb-1">Nombre Completo / Razón Social</label>
+                        <input type="text" id="new-nombre" required maxlength="150" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">RFC</label>
+                        <input type="text" id="new-rfc" required maxlength="13" placeholder="XXXX000000XXX" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl uppercase focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Correo Electrónico</label>
+                        <input type="email" id="new-correo" maxlength="120" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Colonia</label>
+                        <input type="text" id="new-colonia" maxlength="100" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Calle y número</label>
+                        <div class="flex gap-2"><input type="text" id="new-calle" maxlength="120" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                        <input type="text" id="new-num" maxlength="30" placeholder="Núm." class="w-20 p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Adeudo inicial ($, opcional)</label>
+                        <input type="number" id="new-monto" value="0" min="0" step="0.01" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Fecha de vencimiento del adeudo</label>
+                        <input type="date" id="new-venc" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <p class="col-span-2 text-slate-400">El estado de pago (al día, vencido o en alerta) se calcula solo a partir del adeudo y su fecha de vencimiento.</p>
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-cliente')" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-guinda-600 hover:bg-guinda-700 text-white rounded-xl font-bold disabled:opacity-50">Guardar Contribuyente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: EXPEDIENTE / DETALLES DE CLIENTE -->
+    <div id="modal-expediente" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-60 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden m-4">
+            <div class="bg-guinda-600 p-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-folder-open mr-1"></i> Expediente del Contribuyente</h3>
+                <button onclick="closeModal('modal-expediente')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-xs" id="expediente-body">
+                <!-- Inyectado por JS -->
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeModal('modal-expediente')" class="px-4 py-2 bg-guinda-600 text-white rounded-xl font-bold">Cerrar Expediente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: ENVÍO MASIVO CON PROGRESO REAL -->
+    <div id="modal-progreso" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-70 backdrop-blur-md hidden animate-fade-in">
+        <div class="bg-white w-full max-w-sm p-6 rounded-2xl shadow-2xl text-center space-y-4 border border-guinda-100 m-4">
+            <div class="w-12 h-12 bg-guinda-50 text-guinda-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-paper-plane animate-bounce"></i>
+            </div>
+            <div>
+                <h3 class="font-black text-slate-800 text-base">Enviando correos...</h3>
+                <p class="text-xs text-slate-500 mt-1" id="progreso-texto">Procesando envíos institucionales...</p>
+            </div>
+            
+            <!-- Barra de Progreso -->
+            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                <div id="progreso-bar" class="bg-guinda-600 h-full w-0 transition-all duration-200"></div>
+            </div>
+            
+            <p class="text-xs font-mono font-bold text-guinda-700" id="progreso-porcentaje">0%</p>
+            <button onclick="cancelarEnvio()" class="text-xs text-slate-500 underline">Pausar envío</button>
+        </div>
+    </div>
+
+    <!-- MODAL 4: VISTA DE RECIBO DIGITAL IMPRIMIBLE -->
+    <div id="modal-recibo" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-70 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden m-4 max-h-[92vh] overflow-y-auto">
+            <div class="p-8 text-xs font-sans bg-white" id="recibo-print-area">
+                <div class="flex justify-between text-[9px] text-slate-400"><span id="rec-impreso"></span><span>Sistema Integral de Gestión</span></div>
+                <div class="flex items-center justify-center gap-3 mt-4 pb-4">
+                    <img src="assets/img/logo.png" alt="Puebla Gobierno de la Ciudad" class="w-16 h-16 rounded-xl object-cover">
+                    <div><h2 class="font-extrabold text-lg text-guinda-600 leading-tight">Puebla La Capital Imparable</h2>
+                    <p class="text-[10px] tracking-widest text-slate-500 uppercase">Gobierno Municipal · Tesorería y Cobranza</p></div>
+                </div>
+                <div class="text-center border-b border-slate-200 pb-4 mb-4"><h3 class="font-bold text-sm tracking-wide text-slate-900 uppercase">Recibo oficial de pago</h3>
+                    <p class="text-[10px] text-slate-500 uppercase">Tesorería Municipal · Gobierno de la ciudad</p>
+                    <p id="rec-estado" class="hidden mt-1 font-black text-red-600 tracking-widest">RECIBO CANCELADO</p></div>
+                <div class="flex justify-between items-center bg-guinda-50 border-l-4 border-guinda-600 px-4 py-3 mb-2"><span class="text-slate-500">Folio de transacción</span><span class="font-mono font-bold text-guinda-700" id="rec-folio">REC-00000000</span></div>
+                <div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">Contribuyente</span><span class="text-right font-semibold text-slate-800 " id="rec-nombre">-</span></div><div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">RFC / Identificador</span><span class="text-right font-semibold text-slate-800 font-mono" id="rec-rfc">-</span></div><div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">Concepto</span><span class="text-right font-semibold text-slate-800 " id="rec-concepto">-</span></div><div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">Línea de captura</span><span class="text-right font-semibold text-slate-800 font-mono" id="rec-lc">-</span></div><div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">Fecha de emisión</span><span class="text-right font-semibold text-slate-800 " id="rec-fecha">-</span></div><div class="flex justify-between gap-4 py-2 border-b border-slate-100"><span class="text-slate-500">Método de pago</span><span class="text-right font-semibold text-slate-800 " id="rec-metodo">-</span></div>
+                <div class="flex justify-between items-center border-t-2 border-slate-800 mt-4 pt-3"><span class="font-black text-slate-900 uppercase">Total recaudado</span><span class="font-black text-2xl text-emerald-600" id="rec-monto">$0.00</span></div>
+                <div class="mt-5 border border-slate-200 rounded-xl p-3 text-center"><p class="text-[9px] tracking-widest text-slate-400 uppercase">Sello digital</p><p class="font-mono text-[10px] text-slate-600 break-all" id="rec-sello">-</p></div>
+                <p class="mt-4 text-[9px] text-slate-400">Este documento es una representación impresa de un comprobante electrónico.</p>
+                <div class="flex justify-between text-[9px] text-slate-400 border-t border-slate-100 mt-4 pt-2"><span>Gobierno Municipal de Puebla</span><span>Documento generado electrónicamente</span></div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="closeModal('modal-recibo')" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-bold text-xs">Cerrar</button>
+                <button onclick="window.print()" class="px-4 py-2 bg-guinda-600 text-white rounded-xl font-bold text-xs"><i class="fa-solid fa-print mr-1"></i> Imprimir Recibo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: REGISTRAR PAGO DIRECTO -->
+    <div id="modal-pago" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-60 backdrop-blur-sm hidden animate-fade-in">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden m-4">
+            <div class="bg-guinda-600 p-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm"><i class="fa-solid fa-cash-register mr-1"></i> Registrar Cobro de Contribuyente</h3>
+                <button onclick="closeModal('modal-pago')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="procesarCobro(event)" class="p-6 space-y-4 text-xs">
+                <div><label class="block font-bold text-slate-700 mb-1">Contribuyente (RFC o nombre)</label>
+                    <input type="text" id="pago-buscar" list="pago-lista" oninput="buscarPago()" autocomplete="off" required placeholder="Escriba para buscar..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none">
+                    <datalist id="pago-lista"></datalist></div>
+                <div><label class="block font-bold text-slate-700 mb-1">Adeudo / Concepto de Cobro</label>
+                    <select id="pago-adeudo" onchange="selAdeudo()" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></select></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block font-bold text-slate-700 mb-1">Monto a Cobrar ($ MXN)</label>
+                        <input type="number" id="pago-monto" required min="0.01" step="0.01" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Forma de Pago</label>
+                        <select id="pago-forma" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-guinda-600 focus:outline-none"></select></div>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-pago')" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl font-bold">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-guinda-600 hover:bg-guinda-700 text-white rounded-xl font-bold disabled:opacity-50">Generar Recibo y Cobrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div id="toast" style="z-index:100" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs hidden animate-fade-in border border-guinda-500">
+        <i class="fa-solid fa-circle-check text-guinda-400 text-base"></i>
+        <span id="toast-message">Operación realizada con éxito.</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA JAVASCRIPT INTEGRADA                -->
+    <!-- ========================================== -->
+    <script src="assets/js/ui.js?v=3"></script>
+    <script src="assets/js/app.js?v=5"></script>
+    <script src="assets/vendor/xlsx.full.min.js" onerror="document.write('<script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js&quot;><\/script>')"></script>
+    <script src="assets/js/carga.js?v=3"></script>
+    <script src="assets/js/usuarios.js?v=3"></script>
+</body>
+</html>

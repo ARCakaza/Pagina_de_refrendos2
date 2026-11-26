@@ -1,0 +1,82 @@
+/* Estilos de la interfaz (movidos desde interfaz.html) */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Sidebar collapse mechanics */
+        .sidebar-expanded {
+            width: 16rem; /* 256px */
+        }
+        .sidebar-collapsed {
+            width: 5rem; /* 80px */
+        }
+        .sidebar-collapsed .sidebar-text,
+        .sidebar-collapsed .sidebar-badge {
+            display: none !important;
+        }
+        .sidebar-collapsed .sidebar-header-title {
+            display: none !important;
+        }
+        .sidebar-collapsed .sidebar-nav-item {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF0F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B8586E;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B1D2F;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    
+/* Impresión de recibos en tamaño carta (SRS 3.4) */
+@media print {
+  @page { size: letter; margin: 1.5cm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body * { visibility: hidden; }
+  #recibo-print-area, #recibo-print-area * { visibility: visible; }
+  #recibo-print-area { position: absolute; left: 0; top: 0; width: 100%; }
+}
+
+/* ===== Diseño responsivo ===== */
+html, body { overflow-x: hidden; }
+@media (max-width: 1023px) {   /* tablets y celulares: el menú lateral se vuelve un panel deslizable */
+  #sidebar { position: fixed; top: 0; bottom: 0; left: 0; height: 100dvh; width: 16rem !important; z-index: 45;
+    transform: translateX(-100%); transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,.25); overflow-y: auto; }
+  body.menu-open #sidebar { transform: translateX(0); }
+  #menu-overlay { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(15,23,42,.55); backdrop-filter: blur(2px); }
+  body.menu-open #menu-overlay { display: block; }
+  #sidebar .sidebar-text, #sidebar .sidebar-badge, #sidebar .sidebar-header-title { display: revert !important; }
+  #sidebar .sidebar-nav-item { justify-content: flex-start; padding-left: .875rem; padding-right: .875rem; }
+}
+#menu-overlay { display: none; }
+@media (max-width: 767px) {
+  main .flex.items-center.justify-between { flex-wrap: wrap; gap: .5rem; }
+  table { min-width: 640px; }
+}
+@media (max-width: 639px) {
+  header p.tracking-widest { display: none; }
+  #u-nombre, #u-rol { display: none; }
+  input, select, textarea { font-size: 16px !important; min-height: 42px; }
+  [id^="modal-"] > div, #login-view > div { max-height: 92vh; overflow-y: auto; }
+}
+@media (max-width: 400px) { header h1 span { display: none; } }

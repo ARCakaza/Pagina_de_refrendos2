@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de usuario e instalación - Sistema de Cobranza Puebla</title>
+<style>
+  :root { --vino:#6B1D2F; --gris:#1e293b; --borde:#cbd5e1; --fondo:#f1f5f9; }
+  body { font-family:"Segoe UI",Arial,sans-serif; color:var(--gris); max-width:900px; margin:2rem auto; padding:0 1.25rem; line-height:1.6; }
+  h1 { color:var(--vino); border-bottom:3px solid var(--vino); padding-bottom:.4rem; margin-bottom:.2rem; }
+  h2 { color:var(--vino); margin-top:2.4rem; border-bottom:1px solid var(--borde); padding-bottom:.25rem; }
+  h3 { margin:1.4rem 0 .3rem; }
+  code,pre { background:var(--fondo); border-radius:6px; font-family:Consolas,monospace; font-size:.9em; }
+  code { padding:.1rem .35rem; } pre { padding:.8rem 1rem; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; margin:.7rem 0; font-size:.93em; }
+  th,td { border:1px solid var(--borde); padding:.45rem .65rem; text-align:left; vertical-align:top; }
+  th { background:var(--vino); color:#fff; }
+  .nota,.alerta,.ok { padding:.6rem .9rem; margin:.9rem 0; border-left:4px solid; border-radius:0 6px 6px 0; }
+  .nota { background:#fdf2f4; border-color:var(--vino); } .alerta { background:#fff7e6; border-color:#d97706; } .ok { background:#ecfdf3; border-color:#16a34a; }
+  .portada { color:#475569; margin-top:0; }
+  nav.indice { background:var(--fondo); border-radius:8px; padding:.8rem 1.4rem; margin:1.2rem 0; }
+  nav.indice ol { margin:.3rem 0; columns:2; } nav.indice a { color:var(--vino); text-decoration:none; }
+  ol.pasos > li { margin:.5rem 0; }
+  @media print { body{margin:0;max-width:none} h2{page-break-after:avoid} pre,table{page-break-inside:avoid} }
+</style>
+</head>
+<body>
+
+<h1>Manual de usuario e instalación</h1>
+<p class="portada"><b>Sistema Integral de Gestión de Clientes, Pagos y Cobranza Masiva</b><br>
+Puebla, La Capital Imparable · Tech Solutions / Universidad IEU</p>
+
+<nav class="indice"><b>Contenido</b>
+<ol>
+  <li><a href="#s1">¿Qué es este sistema?</a></li>
+  <li><a href="#s2">Contenido del paquete</a></li>
+  <li><a href="#s3">Requisitos previos</a></li>
+  <li><a href="#s4">Paso 1: Instalar XAMPP y MySQL</a></li>
+  <li><a href="#s5">Paso 2: Instalar la base de datos</a></li>
+  <li><a href="#s6">Paso 3: Instalar la aplicación</a></li>
+  <li><a href="#s7">Paso 4: Configurar el archivo .env</a></li>
+  <li><a href="#s8">Paso 5: Encender el sistema</a></li>
+  <li><a href="#s9">Paso 6: Instalar librerías para uso sin internet</a></li>
+  <li><a href="#s10">Usuarios del sistema y primer acceso</a></li>
+  <li><a href="#s11">Cómo usar cada módulo</a></li>
+  <li><a href="#s12">Correo real (opcional)</a></li>
+  <li><a href="#s13">Solución de problemas</a></li>
+  <li><a href="#s14">Recomendaciones de seguridad</a></li>
+</ol></nav>
+
+<h2 id="s1">1. ¿Qué es este sistema?</h2>
+<p>Es una aplicación web para la Tesorería Municipal que permite consultar el padrón de contribuyentes con licencia de funcionamiento, registrar pagos con recibo, enviar avisos de cobro por correo de forma masiva y cargar el padrón desde un archivo de Excel. Funciona con una interfaz HTML conectada, mediante PHP, a una base de datos MySQL llamada <code>cobranza_puebla</code>.</p>
+<div class="ok"><b>Estado de los datos:</b> esta versión se entrega <b>sin información de contribuyentes</b> (sin licencias, adeudos, pagos ni recibos). Solo incluye los catálogos y <b>4 usuarios de ejemplo</b>, entre ellos <code>demo</code>. El padrón se llena con el módulo <i>Carga de Excel</i> o con el alta de contribuyentes.</div>
+
+<h2 id="s2">2. Contenido del paquete</h2>
+<table>
+<tr><th>Carpeta / archivo</th><th>Para qué sirve</th></tr>
+<tr><td><code>index.html</code></td><td>Pantalla del sistema (inicio de sesión, panel, clientes, pagos, envíos)</td></tr>
+<tr><td><code>api/</code></td><td>Servicio PHP que conecta la pantalla con la base de datos</td></tr>
+<tr><td><code>assets/</code></td><td>Estilos, imágenes y scripts de la interfaz</td></tr>
+<tr><td><code>sql/</code></td><td>Scripts de la base de datos (01 a 08)</td></tr>
+<tr><td><code>.env</code></td><td>Configuración de conexión a MySQL y correo (archivo oculto)</td></tr>
+<tr><td><code>instalar_librerias.ps1</code></td><td>Descarga las librerías para trabajar sin internet</td></tr>
+<tr><td><code>docs/</code></td><td>Diagrama entidad-relación de la base de datos</td></tr>
+<tr><td><code>storage/</code></td><td>Clave interna del sistema (se genera sola)</td></tr>
+</table>
+
+<h2 id="s3">3. Requisitos previos</h2>
+<table>
+<tr><th>Componente</th><th>Versión</th><th>Notas</th></tr>
+<tr><td>Windows</td><td>10 u 11</td><td>Los pasos están escritos para Windows</td></tr>
+<tr><td>XAMPP</td><td>Con PHP 8 o superior</td><td>Incluye Apache y la extensión <code>pdo_mysql</code></td></tr>
+<tr><td>MySQL</td><td>8.0.16 o superior (o MariaDB 10.5+)</td><td>Puede ser el de XAMPP o uno instalado aparte</td></tr>
+<tr><td>MySQL Workbench</td><td>Cualquiera reciente</td><td>Para ejecutar los scripts SQL</td></tr>
+<tr><td>Navegador</td><td>Chrome, Edge o Firefox actualizado</td><td>Se necesita internet la primera vez (ver Paso 6)</td></tr>
+</table>
+
+<h2 id="s4">4. Paso 1: Instalar XAMPP y MySQL</h2>
+<ol class="pasos">
+  <li>Descargue XAMPP desde <b>apachefriends.org</b> (versión con PHP 8 o superior) e instálelo en <code>C:\xampp</code>.</li>
+  <li>Descargue e instale <b>MySQL Workbench</b> desde <b>dev.mysql.com</b>.</li>
+  <li>Abra Workbench y cree o abra una conexión a su servidor MySQL. Anote el <b>puerto</b> (normalmente 3306; en esta configuración de ejemplo se usa 3307).</li>
+</ol>
+<div class="nota">Si usa un MySQL distinto al de XAMPP, en el panel de XAMPP deje encendido solo <b>Apache</b> y apague el MySQL de XAMPP para evitar choques de puerto.</div>
+
+<h2 id="s5">5. Paso 2: Instalar la base de datos</h2>
+<p>En Workbench ejecute los scripts de la carpeta <code>sql/</code> <b>en orden</b>. Para cada uno: <i>File &gt; Open SQL Script</i>, elija el archivo y presione el <b>primer rayo</b> de la barra (ejecuta todo el script).</p>
+<table>
+<tr><th>#</th><th>Script</th><th>Qué hace</th><th>¿Cuántas veces?</th></tr>
+<tr><td>1</td><td><code>01_estructura_cobranza_puebla.sql</code></td><td>Crea la base <code>cobranza_puebla</code> con 20 tablas, vistas, procedimientos y triggers. <b>Borra y recrea la base si ya existía.</b></td><td>Una vez</td></tr>
+<tr><td>2</td><td><code>02_cargar_datos.sql</code></td><td>Carga catálogos y los <b>4 usuarios</b> de ejemplo. No carga contribuyentes ni pagos.</td><td>Re-ejecutable</td></tr>
+<tr><td>3</td><td><code>03_ajustes_interfaz.sql</code></td><td>Plantillas de correo y usuario de base de datos <code>cobranza_app</code> para la aplicación.</td><td>Una vez</td></tr>
+<tr><td>4</td><td><code>04_estatus_automatico.sql</code></td><td>Activa el recálculo horario del estatus de morosidad.</td><td>Una vez</td></tr>
+<tr><td>5</td><td><code>05_usuarios_correos.sql</code></td><td>Asegura los correos de acceso y su unicidad.</td><td>Una vez</td></tr>
+<tr><td>6</td><td><code>06_carga_excel.sql</code></td><td>Soporte para cargar el padrón desde Excel.</td><td>Una vez</td></tr>
+<tr><td>7</td><td><code>07_correcciones_pruebas.sql</code></td><td>Envío por lotes, módulo de usuarios, cambio obligatorio de contraseña inicial y umbrales.</td><td>Una vez</td></tr>
+<tr><td>8</td><td><code>08_recuperacion_password.sql</code></td><td>Recuperación de contraseña por correo.</td><td>Una vez</td></tr>
+</table>
+<div class="alerta"><b>Contraseña de <code>cobranza_app</code>.</b> El script 03 crea este usuario con la clave de ejemplo <code>CambiaEstaClave_2026</code>. Cámbiela antes de usar el sistema:
+<pre>ALTER USER 'cobranza_app'@'localhost'  IDENTIFIED BY 'SuClaveSegura';
+ALTER USER 'cobranza_app'@'127.0.0.1' IDENTIFIED BY 'SuClaveSegura';</pre>
+Use esa misma clave en el archivo <code>.env</code> (Paso 4).</div>
+
+<h3>Comprobar que la instalación es correcta</h3>
+<p>Ejecute en Workbench:</p>
+<pre>USE cobranza_puebla;
+SELECT COUNT(*) FROM contribuyentes;   -- debe dar 0
+SELECT COUNT(*) FROM usuarios;         -- debe dar 4
+SELECT usuario, rol_id, activo FROM usuarios;   -- demo, jefe, operador, cajero</pre>
+<div class="nota">Si vuelve a ejecutar el script 1 se borra todo: repita después los scripts 2 a 8.</div>
+
+<h2 id="s6">6. Paso 3: Instalar la aplicación</h2>
+<ol class="pasos">
+  <li>Copie la carpeta <code>Desarrollo</code> completa dentro de <code>C:\xampp\htdocs\</code>.</li>
+  <li>Verifique que exista <code>C:\xampp\htdocs\Desarrollo\index.html</code>.</li>
+  <li>Para ver el archivo <code>.env</code> en el Explorador de Windows active <i>Ver &gt; Elementos ocultos</i> y <i>Ver &gt; Extensiones de nombre de archivo</i>. Debe llamarse exactamente <code>.env</code> (sin <code>.txt</code>).</li>
+</ol>
+
+<h2 id="s7">7. Paso 4: Configurar el archivo .env</h2>
+<p>Ábralo con el Bloc de notas y ajuste estos datos para que coincidan con su MySQL:</p>
+<table>
+<tr><th>Parámetro</th><th>Qué poner</th></tr>
+<tr><td><code>DB_HOST</code></td><td><code>127.0.0.1</code></td></tr>
+<tr><td><code>DB_PORT</code></td><td>El puerto de su conexión en Workbench (3306 o el que use)</td></tr>
+<tr><td><code>DB_NAME</code></td><td><code>cobranza_puebla</code></td></tr>
+<tr><td><code>DB_USER</code></td><td><code>cobranza_app</code></td></tr>
+<tr><td><code>DB_PASS</code></td><td>La contraseña que asignó a <code>cobranza_app</code> (Paso 2)</td></tr>
+<tr><td><code>APP_KEY</code></td><td>Déjela <b>vacía</b>: el sistema genera una clave aleatoria en <code>storage/app.key</code></td></tr>
+<tr><td><code>APP_URL</code></td><td><code>http://localhost/Desarrollo</code> (en producción, su dirección con <code>https://</code>)</td></tr>
+</table>
+<p>Los datos <code>SMTP_*</code> solo se llenan si enviará correos reales (sección 12).</p>
+
+<h2 id="s8">8. Paso 5: Encender el sistema</h2>
+<ol class="pasos">
+  <li>Abra el <b>Panel de control de XAMPP</b> y presione <b>Start</b> junto a <b>Apache</b>.</li>
+  <li>Abra el navegador en <code>http://localhost/Desarrollo/</code>. Si Apache usa el puerto 8080: <code>http://localhost:8080/Desarrollo/</code>.</li>
+  <li>Inicie sesión con uno de los usuarios de la sección 10.</li>
+</ol>
+<div class="alerta">No abra <code>index.html</code> con doble clic: así el PHP no se ejecuta y el sistema no muestra datos.</div>
+
+<h2 id="s9">9. Paso 6: Instalar librerías para uso sin internet</h2>
+<p>La interfaz usa Tailwind CSS, Chart.js, Font Awesome y SheetJS. Para que funcione sin conexión, ejecute <b>una vez, con internet</b>, desde PowerShell en la carpeta <code>Desarrollo</code>:</p>
+<pre>powershell -ExecutionPolicy Bypass -File instalar_librerias.ps1</pre>
+<p>Esto crea la carpeta <code>assets\vendor</code>. Después recargue el sistema con <b>Ctrl + F5</b>. Si omite este paso, el sistema sigue funcionando mientras haya internet.</p>
+
+<h2 id="s10">10. Usuarios del sistema y primer acceso</h2>
+<table>
+<tr><th>Usuario</th><th>Nombre (inventado)</th><th>Contraseña inicial</th><th>Correo</th><th>Rol y módulos</th></tr>
+<tr><td><code>demo</code></td><td>Usuario Demo</td><td><code>DemoPuebla2026!</code></td><td>demo@puebla.gob.mx</td><td>Jefe: Panel General, Clientes, Envío Masivo, Carga de Excel, Usuarios</td></tr>
+<tr><td><code>jefe</code></td><td>Mariana López Rivera</td><td><code>JefeNuevo2026!</code></td><td>jefe@puebla.gob.mx</td><td>Jefe: mismos módulos que demo</td></tr>
+<tr><td><code>operador</code></td><td>Carlos Méndez Ortega</td><td><code>Operador2026!Pue</code></td><td>operador@puebla.gob.mx</td><td>Operador: Gestión Clientes y Carga de Excel</td></tr>
+<tr><td><code>cajero</code></td><td>Ana Sofía Vázquez Pérez</td><td><code>CajeroNuevo2026!</code></td><td>cajero@puebla.gob.mx</td><td>Cajero: Pagos y Recibos</td></tr>
+</table>
+<p>Se puede entrar con el <b>usuario</b> o con el <b>correo</b>.</p>
+<div class="nota"><b>Primer acceso:</b> el sistema obliga a cambiar la contraseña inicial. La nueva debe tener al menos 10 caracteres con mayúsculas, minúsculas y números.</div>
+<div class="alerta"><b>Cuenta demo:</b> es un usuario normal con rol de Jefe, creado para pruebas y capacitación. Antes de usar el sistema con datos reales, desactívela desde <i>Usuarios</i> o cámbiele la contraseña.</div>
+<p><b>Cuenta bloqueada:</b> al 5.º intento fallido la cuenta se bloquea 15 minutos. Para desbloquearla de inmediato, en Workbench:</p>
+<pre>UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL WHERE id &gt; 0;</pre>
+<p><b>¿Olvidó su contraseña?</b> Use ese enlace en el inicio de sesión (requiere correo real configurado) o pida al Jefe que la restablezca desde el menú <i>Usuarios</i>.</p>
+
+<h2 id="s11">11. Cómo usar cada módulo</h2>
+<h3>Panel General</h3>
+<p>Muestra total de contribuyentes, al día, con pagos vencidos y en alerta, además de gráficas de recaudación y distribución. Al hacer clic en una tarjeta se abre el listado filtrado. Con el padrón vacío, los números aparecen en 0 hasta cargar datos.</p>
+<h3>Carga de Excel (jefe y operador)</h3>
+<ol class="pasos">
+  <li>Entre a <i>Carga de Excel</i> y suba el reporte de licencias en formato <code>.xlsx</code>.</li>
+  <li>El sistema valida cada fila (RFC, registro municipal, folio, colonia y giro) e indica cuántas rechazó y por qué.</li>
+  <li>Al confirmar, el padrón visible se reemplaza por el del archivo. Las cargas anteriores se guardan y se restauran con el botón <i>Restaurar</i>.</li>
+</ol>
+<p>Columnas opcionales: <code>MONTO ADEUDO</code> y <code>FECHA VENCIMIENTO</code>. Si no vienen, se usan los parámetros <code>MONTO_REFRENDO_DEFAULT</code> ($5,000) y <code>FECHA_VENCIMIENTO_DEFAULT</code>.</p>
+<h3>Gestión Clientes</h3>
+<p>Listado con búsqueda por nombre, RFC o ID; filtros por estatus y adeudo; el icono de carpeta abre el expediente (licencias, adeudos con línea de captura y últimos pagos). Permite dar de alta nuevos contribuyentes.</p>
+<h3>Pagos y Recibos</h3>
+<ol class="pasos">
+  <li>Presione <i>Registrar pago</i> y busque al contribuyente por RFC o nombre.</li>
+  <li>Elija el adeudo, confirme el monto (puede ser parcial) y la forma de pago.</li>
+  <li>Se genera un recibo con folio consecutivo, imprimible en tamaño carta.</li>
+</ol>
+<p>Un recibo se puede cancelar indicando un motivo de al menos 10 caracteres; el adeudo se restablece.</p>
+<h3>Envío Masivo Correos</h3>
+<p>Elija el grupo de destinatarios y la plantilla; puede editar el mensaje con las variables <code>{nombre}</code>, <code>{monto}</code>, <code>{dias_vencido}</code> y <code>{linea_captura}</code>. Revise la vista previa y presione <i>Iniciar Envío Masivo</i>. Se pide confirmación, se envía por lotes con barra de progreso, y se puede pausar, reanudar y reintentar fallidos. Por defecto el modo es <b>SIMULADO</b>: no sale ningún correo real.</p>
+<h3>Usuarios (jefe)</h3>
+<p>Alta, edición, desactivación y reactivación de usuarios, y restablecimiento de contraseña. Desactivar conserva el historial.</p>
+
+<h2 id="s12">12. Correo real (opcional)</h2>
+<ol class="pasos">
+  <li>Llene los datos <code>SMTP_*</code> del <code>.env</code> (Gmail: <code>smtp.gmail.com</code>, puerto 587, <code>tls</code>, con contraseña de aplicación).</li>
+  <li>En Workbench ejecute:
+<pre>UPDATE parametros_sistema SET valor='SMTP' WHERE clave='MODO_ENVIO_CORREO';</pre></li>
+  <li>En <i>Envío Masivo</i> use <i>Enviar correo de prueba</i> antes de lanzar una campaña.</li>
+</ol>
+<div class="alerta">Confirme los destinatarios antes de enviar: en producción los correos del padrón serán reales.</div>
+
+<h2 id="s13">13. Solución de problemas</h2>
+<table>
+<tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
+<tr><td>Página sin colores ni diseño</td><td>No cargó Tailwind (sin internet). Revise la conexión y recargue con Ctrl + Shift + R, o haga el Paso 6.</td></tr>
+<tr><td>"Error interno del servidor"</td><td>Falla la conexión a MySQL. Revise <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code> y <code>DB_PASS</code> del <code>.env</code>.</td></tr>
+<tr><td><code>Access denied for user ...@'NOMBRE-PC'</code></td><td><code>cobranza_app</code> no existe para ese host. Repita en Workbench los <code>CREATE USER</code> y <code>GRANT</code> del script 03 cambiando el host por el que indica el mensaje.</td></tr>
+<tr><td><code>connection refused</code></td><td>Host o puerto incorrectos. Confirme el puerto con <code>SHOW VARIABLES LIKE 'port';</code>.</td></tr>
+<tr><td><code>Unknown database</code></td><td>Se conecta a otro MySQL (por ejemplo el de XAMPP). Apáguelo o cambie el puerto en <code>.env</code>.</td></tr>
+<tr><td>Panel en 0</td><td>Es normal: no hay contribuyentes. Cargue el padrón con <i>Carga de Excel</i>.</td></tr>
+<tr><td>"Cuenta bloqueada temporalmente"</td><td>Espere 15 minutos o use el <code>UPDATE</code> de la sección 10.</td></tr>
+<tr><td>No llega el correo de recuperación</td><td>El modo es SIMULADO o falta el SMTP. En modo simulado el enlace queda en <code>C:\xampp\apache\logs\error.log</code>.</td></tr>
+</table>
+<h3>Prueba de conexión</h3>
+<p>Cree temporalmente <code>api/test.php</code> con este código, ábralo en el navegador y <b>bórrelo al terminar</b>:</p>
+<pre>&lt;?php
+$env = parse_ini_file(__DIR__ . '/../.env');
+try {
+  $pdo = new PDO('mysql:host='.$env['DB_HOST'].';port='.$env['DB_PORT'].';dbname='.$env['DB_NAME'].';charset=utf8mb4', $env['DB_USER'], $env['DB_PASS']);
+  echo 'CONEXIÓN OK. Usuarios: ' . $pdo->query('SELECT COUNT(*) FROM usuarios')->fetchColumn();
+} catch (Throwable $e) { echo 'ERROR: ' . $e->getMessage(); }</pre>
+
+<h2 id="s14">14. Recomendaciones de seguridad</h2>
+<ul>
+  <li>Cambie la contraseña de <code>cobranza_app</code> y use la misma en <code>.env</code>.</li>
+  <li>Cambie las contraseñas iniciales de los 4 usuarios y desactive <code>demo</code> en producción.</li>
+  <li>Deje <code>APP_KEY</code> vacía para que se genere una clave aleatoria.</li>
+  <li>Sirva el sistema con <b>HTTPS</b> y ponga esa dirección en <code>APP_URL</code>.</li>
+  <li>Borre <code>api/test.php</code> si lo creó.</li>
+  <li>Haga respaldos periódicos de la base <code>cobranza_puebla</code> (Workbench: <i>Server &gt; Data Export</i>).</li>
+</ul>
+
+</body>
+</html>

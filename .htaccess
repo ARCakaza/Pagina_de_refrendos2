@@ -1,0 +1,4 @@
+# Evita que se descarguen archivos sensibles (RS-08)
+<FilesMatch "^(\.env.*|.*\.sql|README\.md|MANUAL\.html)$">
+  Require all denied
+</FilesMatch>
